@@ -1,0 +1,14 @@
+{
+  "name": "delemin-postman",
+  "private": true,
+  "description": "deleminAPI's Postman collection, generated from the OpenAPI document",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.mjs https://delemin.com/api/v1/openapi.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "openapi-to-postmanv2": "6.4.6"
+  }
+}

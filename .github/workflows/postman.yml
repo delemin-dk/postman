@@ -1,0 +1,27 @@
+# Replaces the collection in delemin's public Postman workspace with delemin.postman_collection.json (Postman API,
+# PUT /collections/{uid}). Runs by hand or when the collection changes on main – and only when the repository variable
+# POSTMAN_COLLECTION_UID and the secret POSTMAN_API_KEY are set (a key of the delemin team's Postman account).
+name: postman
+on:
+  push:
+    branches: [main]
+    paths: [delemin.postman_collection.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  update:
+    if: vars.POSTMAN_COLLECTION_UID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the collection
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+          UID_: ${{ vars.POSTMAN_COLLECTION_UID }}
+        run: |
+          set -euo pipefail
+          test -n "$POSTMAN_API_KEY" || { echo "::error::POSTMAN_API_KEY is not set"; exit 1; }
+          jq '{collection: .}' delemin.postman_collection.json > body.json
+          curl --fail-with-body -sS -X PUT "https://api.getpostman.com/collections/$UID_" \
+            -H "X-Api-Key: $POSTMAN_API_KEY" -H "Content-Type: application/json" --data @body.json | jq '.collection.uid'
