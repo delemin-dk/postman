@@ -10,7 +10,19 @@ const all = requests(c.item);
 test("a v2.1 collection with every operation", () => {
   assert.equal(c.info.schema, "https://schema.getpostman.com/json/collection/v2.1.0/collection.json");
   assert.equal(c.info.name, "deleminAPI");
-  assert.ok(all.length >= 90, `${all.length} requests`);
+  assert.ok(all.length >= 120, `${all.length} requests`);
+});
+
+test("every request is filled in: a value for each part of the address, and a known company", () => {
+  const named = new Set(c.variable.map(v => v.key));
+  for (const r of all) {
+    for (const part of r.request.url.path.filter(p => p.startsWith(":"))) {
+      const v = (r.request.url.variable ?? []).find(x => x.key === part.slice(1));
+      assert.ok(v?.value, `${r.name}: ${part}`);
+      for (const [, name] of String(v.value).matchAll(/{{(\w+)}}/g)) assert.ok(named.has(name), `${r.name}: {{${name}}}`);
+    }
+  }
+  assert.equal(c.variable.find(v => v.key === "cvr").value, "59388517");
 });
 
 test("OAuth 2.0 with PKCE at collection level, inherited by every request", () => {

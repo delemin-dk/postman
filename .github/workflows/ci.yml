@@ -18,8 +18,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
-      - name: Still what the live OpenAPI document gives?
+      - name: Still the collection delemin.com serves?
         run: |
           npm run generate
-          git diff --quiet -- '*.json' || echo "::notice::The live OpenAPI document has changed – run npm run generate, commit and update the collection in Postman."
+          git diff --quiet -- '*.json' || echo "::notice::The collection on delemin.com has changed – run npm run generate, commit and update the collection in Postman."
           npm test
